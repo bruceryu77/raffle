@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 회원의 밤 · 라플 소개</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080c;
+      --card: #14141c;
+      --accent: #e8c96b;
+      --accent-dim: #9a7b35;
+      --text: #f4f4f8;
+      --muted: #8b8b9c;
+      --slot-frame: #2a2418;
+      --glow: rgba(232, 201, 107, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .stage {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -15%, var(--glow), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 50% 120%, rgba(80, 40, 120, 0.25), transparent),
+        var(--bg);
+    }
+
+    .stage:active:not(.is-spinning) {
+      transform: scale(0.998);
+    }
+
+    /* —— 첫 화면 인트로 —— */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 30%, rgba(232, 201, 107, 0.12), transparent 55%),
+        linear-gradient(180deg, #050508 0%, #0c0c14 45%, #08080e 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.55s ease, visibility 0.55s;
+      pointer-events: auto;
+    }
+
+    .intro-overlay.is-off {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-inner {
+      position: relative;
+      max-width: min(420px, 92vw);
+      text-align: center;
+    }
+
+    .intro-glow {
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at 50% 40%, rgba(232, 201, 107, 0.22), transparent 62%);
+      filter: blur(28px);
+      pointer-events: none;
+      animation: intro-glow-pulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes intro-glow-pulse {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    .intro-img-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(232, 201, 107, 0.2),
+        0 20px 50px rgba(0, 0, 0, 0.65);
+      animation: intro-img-reveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      opacity: 0;
+      transform: scale(0.88) translateY(18px);
+    }
+
+    @keyframes intro-img-reveal {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .intro-img-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 45%,
+        transparent 55%
+      );
+      background-size: 200% 100%;
+      animation: intro-shine 2.8s ease-in-out 0.6s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes intro-shine {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .intro-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+      animation: intro-float 4s ease-in-out 1s infinite;
+    }
+
+    @keyframes intro-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .intro-title {
+      margin-top: 1.35rem;
+      font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.45;
+      color: var(--text);
+      text-shadow: 0 0 28px rgba(232, 201, 107, 0.35);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: intro-title-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+    }
+
+    @keyframes intro-title-in {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .intro-title .intro-accent {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .intro-tap {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      opacity: 0;
+      animation: intro-tap-in 0.6s ease 1.4s forwards;
+    }
+
+    @keyframes intro-tap-in {
+      to { opacity: 0.85; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-glow,
+      .intro-img-wrap::after,
+      .intro-img,
+      .intro-img-wrap {
+        animation: none !important;
+      }
+      .intro-img-wrap {
+        opacity: 1;
+        transform: none;
+      }
+      .intro-title {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+      }
+      .intro-tap {
+        animation: none !important;
+        opacity: 0.85;
+      }
+    }
+
+    /* —— 슬롯 오버레이 —— */
+    .slot-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(4, 4, 8, 0.92);
+      backdrop-filter: blur(10px);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s;
+      pointer-events: auto;
+    }
+
+    .slot-overlay.is-off {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .slot-machine {
+      width: min(520px, 100%);
+      background: linear-gradient(165deg, #1e1a12 0%, #0d0c0a 50%, #15120e 100%);
+      border: 3px solid var(--accent-dim);
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgba(232, 201, 107, 0.15),
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 1.25rem 1rem 1.5rem;
+      animation: machine-in 0.6s ease-out;
+    }
+
+    @keyframes machine-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .slot-machine.is-shake {
+      animation: shake 0.12s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .slot-header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .slot-title {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-shadow: 0 0 24px var(--glow), 0 0 48px rgba(232, 201, 107, 0.25);
+    }
+
+    .slot-sub {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .reels {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    .reels::before,
+    .reels::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.65;
+      z-index: 5;
+      pointer-events: none;
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    .reels::before {
+      top: 50%;
+      transform: translateY(-22px);
+    }
+
+    .reels::after {
+      top: 50%;
+      transform: translateY(19px);
+    }
+
+    .reel {
+      flex: 1;
+      min-width: 0;
+      max-width: 150px;
+      height: var(--cell);
+      overflow: hidden;
+      position: relative;
+      border-radius: 12px;
+      background: #0a0a0f;
+      border: 2px solid #2a2830;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .reel-strip {
+      will-change: transform;
+    }
+
+    .cell {
+      height: var(--cell);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      background: linear-gradient(180deg, #121218 0%, #0a0a10 100%);
+    }
+
+    .cell img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    .slot-status {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+      min-height: 1.2em;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90vw;
+      line-height: 1.45;
+      z-index: 50;
+    }
+
+    .hint.pulse {
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .card {
+      width: min(420px, 94vw);
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 20px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      z-index: 10;
+    }
+
+    .card.is-hidden {
+      opacity: 0;
+      transform: scale(0.94) translateY(10px);
+      pointer-events: none;
+    }
+
+    .card-visual {
+      position: relative;
+      aspect-ratio: 1;
+      background: #0c0c12;
+    }
+
+    .card-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(20, 20, 28, 0.95));
+      pointer-events: none;
+    }
+
+    .card-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .card-visual img.is-loading {
+      opacity: 0.45;
+    }
+
+    .card-body {
+      padding: 0 1.5rem 1.5rem;
+      margin-top: -2.25rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 0.65rem;
+    }
+
+    .desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
+    .logo {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    header.top {
+      position: fixed;
+      top: 1rem;
+      left: 0;
+      right: 0;
+      text-align: center;
+      pointer-events: none;
+      font-size: 0.72rem;
+      color: var(--muted);
+      z-index: 60;
+    }
+
+    :root {
+      --cell: 112px;
+    }
+
+    @media (max-width: 420px) {
+      :root { --cell: 96px; }
+      .reel { max-width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">2026 회원의 밤 · LAPLE</header>
+
+  <div class="intro-overlay" id="introOverlay" role="dialog" aria-modal="true" aria-label="2026 회원의 밤 라플 소개">
+    <div class="intro-inner">
+      <div class="intro-glow" aria-hidden="true"></div>
+      <div class="intro-img-wrap">
+        <img
+          class="intro-img"
+          id="introImg"
+          src="https://static.wixstatic.com/media/e9143e_c8e3ce3cbf4d441dacef22c62d2f0d03~mv2.png"
+          alt="2026 회원의 밤 라플 소개"
+          width="512"
+          height="512"
+          decoding="async"
+        />
+      </div>
+      <h1 class="intro-title"><span class="intro-accent">2026</span> 회원의 밤 <span class="intro-accent">라플</span>소개</h1>
+      <p class="intro-tap">클릭하거나 잠시 후 슬롯이 시작됩니다</p>
+    </div>
+  </div>
+
+  <main class="stage" id="stage" role="button" tabindex="0" aria-label="클릭하면 다음 순서의 상품이 나옵니다">
+    <div class="slot-overlay" id="slotOverlay" aria-hidden="false">
+      <div class="slot-machine" id="slotMachine">
+        <div class="slot-header">
+          <div class="slot-title">LUCKY SLOT</div>
+          <div class="slot-sub">data.js 순서대로 한 번씩 소개해요</div>
+        </div>
+        <div class="reels" id="reels"></div>
+        <div class="slot-status" id="slotStatus">GOOD LUCK!</div>
+      </div>
+    </div>
+
+    <div class="card is-hidden" id="card" aria-live="polite">
+      <div class="card-visual">
+        <img id="photo" src="" alt="" width="600" height="600" decoding="async" />
+      </div>
+      <div class="card-body">
+        <div class="badge" id="badge">Product</div>
+        <div class="title-row">
+          <span class="logo">라플</span>
+          <h1 id="name">상품명</h1>
+        </div>
+        <p class="desc" id="desc">설명</p>
+        <p class="meta" id="meta"></p>
+      </div>
+    </div>
+  </main>
+
+  <p class="hint pulse" id="hint">슬롯이 멈추면 상품이 공개됩니다 · 클릭하면 다음 순서로 넘어갑니다</p>
+
+  <script src="data.js"></script>
+  <script>
+    const PRODUCTS = Array.isArray(window.LAPLE_PRODUCTS) ? window.LAPLE_PRODUCTS : [];
+    const PLACEHOLDER_IMAGE =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800"><rect fill="#12121a" width="800" height="800"/><text x="400" y="400" fill="#5a5a6a" font-family="sans-serif" font-size="28" text-anchor="middle" dominant-baseline="middle">LAPLE</text></svg>'
+      );
+
+    const CELL = () =>
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell")) || 112;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const introOverlay = document.getElementById("introOverlay");
+    const INTRO_AUTO_MS = 4200;
+    let introActive = true;
+
+    const slotOverlay = document.getElementById("slotOverlay");
+    const reelsEl = document.getElementById("reels");
+    const slotMachine = document.getElementById("slotMachine");
+    const slotStatus = document.getElementById("slotStatus");
+    const stage = document.getElementById("stage");
+    const card = document.getElementById("card");
+    const hint = document.getElementById("hint");
+    const photo = document.getElementById("photo");
+    const els = {
+      badge: document.getElementById("badge"),
+      name: document.getElementById("name"),
+      desc: document.getElementById("desc"),
+      meta: document.getElementById("meta"),
+    };
+
+    let imageLoadId = 0;
+    let spinning = false;
+    let reelsBuilt = false;
+    let hasShownResult = false;
+    /** 다음에 보여줄 상품 인덱스 (0부터, 마지막 다음은 다시 0) */
+    let seqIndex = 0;
+
+    function setProductImage(url, alt) {
+      const id = ++imageLoadId;
+      photo.classList.add("is-loading");
+      photo.alt = alt;
+      photo.onerror = () => {
+        if (id !== imageLoadId) return;
+        photo.onerror = null;
+        photo.src = PLACEHOLDER_IMAGE;
+        photo.classList.remove("is-loading");
+      };
+      photo.onload = () => {
+        if (id !== imageLoadId) return;
+        photo.classList.remove("is-loading");
+      };
+      photo.src = url || PLACEHOLDER_IMAGE;
+    }
+
+    function applyProduct(p, orderIndex) {
+      setProductImage(p.image, p.name);
+      els.badge.textContent = p.tag || "LAPLE";
+      els.name.textContent = p.name;
+      els.desc.textContent = p.desc;
+      const orderPart =
+        typeof orderIndex === "number" && PRODUCTS.length
+          ? (orderIndex + 1) + " / " + PRODUCTS.length
+          : "";
+      const volPart = [p.volume, p.price].filter(Boolean).join(" · ");
+      if (volPart) {
+        els.meta.textContent = orderPart ? volPart + " · " + orderPart : volPart;
+      } else {
+        els.meta.textContent = orderPart ? "라플 순차 소개 · " + orderPart : "라플 순차 소개";
+      }
+    }
+
+    function buildReelStrip(strip) {
+      const n = PRODUCTS.length || 1;
+      const repeat = 36;
+      for (let r = 0; r < repeat; r++) {
+        PRODUCTS.forEach((p) => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const img = document.createElement("img");
+          img.src = p.image;
+          img.alt = "";
+          img.loading = "eager";
+          cell.appendChild(img);
+          strip.appendChild(cell);
+        });
+      }
+    }
+
+    function ensureReels() {
+      if (reelsBuilt) return;
+      reelsEl.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const reel = document.createElement("div");
+        reel.className = "reel";
+        const strip = document.createElement("div");
+        strip.className = "reel-strip";
+        strip.dataset.reel = String(i);
+        buildReelStrip(strip);
+        reel.appendChild(strip);
+        reelsEl.appendChild(reel);
+      }
+      reelsBuilt = true;
+    }
+
+    function finishSpin(winIndex) {
+      spinning = false;
+      stage.classList.remove("is-spinning");
+      slotMachine.classList.remove("is-shake");
+
+      const p =
+        PRODUCTS[winIndex] || {
+          name: "상품 없음",
+          desc: "data.js에 LAPLE_PRODUCTS를 넣어 주세요.",
+          tag: "안내",
+          image: "",
+        };
+
+      applyProduct(p, winIndex);
+      card.classList.remove("is-hidden");
+      slotOverlay.classList.add("is-off");
+      slotOverlay.setAttribute("aria-hidden", "true");
+      hasShownResult = true;
+      hint.textContent = "화면을 클릭하면 다음 순서 상품으로 슬롯이 돌아갑니다";
+      hint.classList.add("pulse");
+    }
+
+    function runSpin() {
+      if (spinning) return;
+      if (!PRODUCTS.length) {
+        finishSpin(0);
+        return;
+      }
+
+      ensureReels();
+      spinning = true;
+      stage.classList.add("is-spinning");
+      slotOverlay.classList.remove("is-off");
+      slotOverlay.setAttribute("aria-hidden", "false");
+      card.classList.add("is-hidden");
+      slotStatus.textContent = "SPINNING…";
+      slotMachine.classList.add("is-shake");
+      hint.textContent = "슬롯이 돌아가는 중…";
+
+      const n = PRODUCTS.length;
+      const winIndex = seqIndex % n;
+      seqIndex = (seqIndex + 1) % n;
+      const cell = CELL();
+      const strips = Array.from(document.querySelectorAll(".reel-strip"));
+      const loops = [22, 27, 32];
+
+      if (prefersReducedMotion) {
+        finishSpin(winIndex);
+        return;
+      }
+
+      strips.forEach((strip) => {
+        strip.style.transition = "none";
+        strip.style.transform = "translateY(0)";
+        strip.style.transitionDelay = "0s";
+      });
+      void strips[0].offsetWidth;
+
+      strips.forEach((strip, i) => {
+        const target = -(loops[i] * n + winIndex) * cell;
+        const dur = 2.35 + i * 0.22;
+        const delay = i * 0.16;
+        strip.style.transition = `transform ${dur}s cubic-bezier(0.1, 0.82, 0.12, 0.99)`;
+        strip.style.transitionDelay = `${delay}s`;
+        strip.style.transform = `translateY(${target}px)`;
+      });
+
+      const lastDur = 2.35 + 0.44;
+      const lastDelay = 0.32;
+      const settleMs = (lastDur + lastDelay) * 1000 + 420;
+
+      window.setTimeout(() => {
+        slotMachine.classList.remove("is-shake");
+        slotStatus.textContent = "WINNER!";
+      }, settleMs - 400);
+
+      window.setTimeout(() => finishSpin(winIndex), settleMs);
+    }
+
+    stage.addEventListener("click", () => {
+      if (spinning || !hasShownResult) return;
+      runSpin();
+    });
+
+    stage.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (spinning || !hasShownResult) return;
+      e.preventDefault();
+      runSpin();
+    });
+
+    function dismissIntroThenSpin() {
+      if (!introActive) return;
+      introActive = false;
+      if (!introOverlay || introOverlay.classList.contains("is-off")) {
+        window.setTimeout(() => runSpin(), prefersReducedMotion ? 0 : 400);
+        return;
+      }
+      introOverlay.classList.add("is-off");
+      introOverlay.setAttribute("aria-hidden", "true");
+      window.setTimeout(() => {
+        if (introOverlay) introOverlay.style.display = "none";
+        window.setTimeout(() => runSpin(), prefersReducedMotion ? 0 : 400);
+      }, 520);
+    }
+
+    if (introOverlay) {
+      introOverlay.addEventListener("click", dismissIntroThenSpin);
+    }
+
+    window.addEventListener("load", () => {
+      if (!PRODUCTS.length) {
+        introActive = false;
+        if (introOverlay) {
+          introOverlay.classList.add("is-off");
+          introOverlay.style.display = "none";
+        }
+        finishSpin(0);
+        return;
+      }
+      if (prefersReducedMotion) {
+        dismissIntroThenSpin();
+        return;
+      }
+      window.setTimeout(dismissIntroThenSpin, INTRO_AUTO_MS);
+    });
+  </script>
+</body>
+</html>
